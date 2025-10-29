@@ -1,0 +1,33 @@
+
+class config(object):
+    DDS_dict = {0:["650 AOM",200, .5, 10,True,7],
+                1:["493 AOM",125, .5, 10,True,8],
+                2:["455 AOM",100, .5, 10,False,0],
+                3:["614 AOM",125, .5, 10,True,4],
+                4:["State Prep",125, .5, 18,False,11],
+                5:["532 Pi",235, .5, 18,False,5],
+                6:["532 Sigma",125, .5, 18,False,0],
+                7:["585 AOM",250, .5, 18,False,6],
+                8:["Microwaves",125, .5, 18,False,0]}
+
+    TTL_dict = {0:["1762 TTL- 4"],
+                1:["1762 TTL 2 A - 5"],
+                2:["1762 TTL 2 B - 6"],
+                3:["585 AOM - 7"],
+                4:["Ablation - 8"],
+                5:["Radial Protection Beam - 9"],
+                6:["LO Microwave - 10"],
+                18:["Camera- 22"],
+                10:["493 Cooling TTL - 14"],
+                11:["493 Cooling - 15"],
+                7:["493 Scanning - 11"],
+                8:["Microwaves - 12"],
+                9:["455 TTL - 13"],
+                12:["493 AOM - 16"],
+                13:["650 AOM - 17"],
+                14:["Optical Pumping AOM - 18"],
+                15:["614 AOM - 19"],
+                16:["1762 TTL B - 20"],
+                17:["1762 TTL A - 21"],
+                18:["Microwave DDS Switch- 22"],
+                19:["650 EOM - 23"]}

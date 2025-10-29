@@ -125,7 +125,20 @@ class GPIBDeviceWrapper(DeviceWrapper):
             p.timeout(self._timeout)
         resp = yield p.send()
         returnValue(resp.read_raw)
+        
+    @inlineCallbacks
+    def read_bytes(self, bytes=None, timeout=None):
+        """Read a string from the device."""
+        p = self._packet()
+        if timeout is not None:
+            p.timeout(timeout)
+        p.read_bytes(bytes)
+        if timeout is not None:
+            p.timeout(self._timeout)
+        resp = yield p.send()
+        returnValue(resp.read_bytes)
 
+        
     def initialize(self):
         """Called when we first connect to the device.
 
