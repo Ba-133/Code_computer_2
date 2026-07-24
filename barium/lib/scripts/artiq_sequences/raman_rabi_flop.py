@@ -71,7 +71,7 @@ class raman_rabi_flop(EnvExperiment):
                     self.knill.run(self.pulse_duration,self.pi_time,self.rf_freq_scan, self.rf_amp_scan)
             self.ss.run(self.c_shelve_pulse_duration,self.c_shelve_pulse_duration_2,self.c_shelve_pulse_duration_3,self.c_shelve_pulse_duration_4,self.c_shelve_pulse_duration_5)
             self.ss_2.run(self.shelve_time, self.shelve_power)
-            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power)
+            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power, False, self.sd_cooling_freq,self.sd_detect_freq,self.sd_cooling_amp,self.sd_detect_amp,self.sd_change_freq)
             self.ds.run(self.deshelve_time, self.deshelve_power, self.deshelve_cool_power, self.deshelve_repump_power)
             x = self.dc.fetch_count()
             delay(30*us)
@@ -124,9 +124,18 @@ class raman_rabi_flop(EnvExperiment):
         self.shelve_power = float(self.p['ShelvingSub.ShelvePower'])
         self.shelve_time = float(self.p['ShelvingSub.duration'])
 
+        
+
         self.sd_time = float(self.p['StateDetection.duration'])
         self.sd_cool_power = float(self.p['StateDetection.CoolingPower'])
         self.sd_repump_power = float(self.p['StateDetection.RepumpPower'])
+        self.sd_cooling_freq = float(self.p['StateDetection.CoolingFrequency'])
+        self.sd_cooling_amp = float(self.p['StateDetection.CoolingAmplitude'])
+        self.sd_detect_freq = float(self.p['StateDetection.DetectionFrequency'])
+        self.sd_detect_amp = float(self.p['StateDetection.DetectionAmplitude'])
+        self.sd_change_freq = float(self.p['StateDetection.ChangeFrequency'])
+
+        
         
         self.deshelve_time = float(self.p['DeshelvingSub.duration'])
         self.deshelve_power = float(self.p['DeshelvingSub.DeshelvingPower'])

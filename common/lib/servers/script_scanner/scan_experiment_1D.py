@@ -22,6 +22,8 @@ class scan_experiment_1D(experiment):
     
     def initialize(self, cxn, context, ident):
         self.script = self.make_experiment(self.script_cls)
+        if self.queued_parameter_snapshot is not None:
+            self.script.set_parameter_snapshot(self.queued_parameter_snapshot)
         self.script.initialize(cxn, context, ident)
         self.navigate_data_vault(cxn, context)
     

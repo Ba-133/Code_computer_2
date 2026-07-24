@@ -31,7 +31,6 @@ class crashing_example(fft_spectrum):
     name = 'crashing_example'
 
     def initialize(self, cxn, context, ident):
-        print 'in initialize', self.name(), ident
         raise Exception ("In a case of a crash, real message would follow")
 
 if __name__ == '__main__':

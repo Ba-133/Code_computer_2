@@ -17,6 +17,7 @@ class WimperisSequence(HasEnvironment):
         self.setattr_device("ttl12")
         self.setattr_device("ttl16")
         self.setattr_device("ttl17")
+        self.setattr_device("ttl22")
 
 
 
@@ -43,7 +44,7 @@ class WimperisSequence(HasEnvironment):
             
             at_mu(t_start)
 
-            self.microwaves.set(freq*MHz, amplitude=amp, phase=46.6/360.0, profile=profile_target,
+            self.microwaves.set(freq*MHz, amplitude=amp, phase=313.4/360.0, profile=profile_target,
                                  phase_mode=ad9910.PHASE_MODE_TRACKING,
                                  ref_time_mu=t_start)
 
@@ -61,8 +62,9 @@ class WimperisSequence(HasEnvironment):
             self.urukul2_ch1.sw.on()
 
             with parallel:
-                self.ttl12.on()
+                self.ttl12.off()
                 self.ttl10.off()
+                self.ttl22.off()
 
 
 
@@ -70,7 +72,7 @@ class WimperisSequence(HasEnvironment):
 
             at_mu(t_start+self.core.seconds_to_mu(t_on+t_pi-phase_set_delay))
             
-            self.microwaves.set(freq*MHz, amplitude=amp, phase=255.5/360.0, profile=profile_target,
+            self.microwaves.set(freq*MHz, amplitude=amp, phase=104.5/360.0, profile=profile_target,
                                      phase_mode=ad9910.PHASE_MODE_TRACKING,
                                      ref_time_mu=t_start)
 
@@ -83,13 +85,13 @@ class WimperisSequence(HasEnvironment):
 
             at_mu(t_start+self.core.seconds_to_mu(t_on+3*t_pi-phase_set_delay))
             
-            self.microwaves.set(freq*MHz, amplitude=amp, phase=104.5/360.0, profile=profile_target,
+            self.microwaves.set(freq*MHz, amplitude=amp, phase=255.5/360.0, profile=profile_target,
                                      phase_mode=ad9910.PHASE_MODE_TRACKING,
                                      ref_time_mu=t_start)
 
             at_mu(t_start+self.core.seconds_to_mu(t_on+4*t_pi-phase_set_delay))
             
-            self.microwaves.set(freq*MHz, amplitude=amp, phase=313.4/360.0, profile=profile_target,
+            self.microwaves.set(freq*MHz, amplitude=amp, phase=46.6/360.0, profile=profile_target,
                                      phase_mode=ad9910.PHASE_MODE_TRACKING,
                                      ref_time_mu=t_start)
             
@@ -99,8 +101,9 @@ class WimperisSequence(HasEnvironment):
             at_mu(t_start+self.core.seconds_to_mu(t_on+5*dur*us))
 
             with parallel:
-                self.ttl12.off()
+                self.ttl12.on()
                 self.ttl10.on()
+                self.ttl22.on()
 
             
             
@@ -127,7 +130,8 @@ class WimperisSequence(HasEnvironment):
             
             at_mu(t_start)
 
-            self.microwaves.set(freq*MHz, amplitude=amp, phase=46.6/360.0, profile=profile_target,
+            x = 313.4/360.0
+            self.microwaves.set(freq*MHz, amplitude=amp, phase=313.4/360.0, profile=profile_target,
                                  phase_mode=ad9910.PHASE_MODE_TRACKING,
                                  ref_time_mu=t_start)
 
@@ -145,67 +149,90 @@ class WimperisSequence(HasEnvironment):
             self.urukul2_ch1.sw.on()
 
             with parallel:
-                self.ttl12.on()
+                self.ttl12.off()
                 self.ttl10.off()
+                self.ttl22.off()
 
 
 
 
             for i in range(pulses):
 
-                at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+pi_2_time*us-phase_set_delay))
+                at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+pi_2_time*us-phase_set_delay))
                 
 
                     
-                self.microwaves.set(freq*MHz, amplitude=amp, phase=255.5/360.0, profile=profile_target,
+                self.microwaves.set(freq*MHz, amplitude=amp, phase=((104.5)%360)/360.0, profile=profile_target,
                                          phase_mode=ad9910.PHASE_MODE_TRACKING,
                                          ref_time_mu=t_start)
 
-                at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+2*pi_2_time*us-phase_set_delay))
+                at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+2*pi_2_time*us-phase_set_delay))
                 
-                self.microwaves.set(freq*MHz, amplitude=amp, phase=0.0/360.0, profile=profile_target,
-                                         phase_mode=ad9910.PHASE_MODE_TRACKING,
-                                         ref_time_mu=t_start)
-
-
-                at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+3*pi_2_time*us-phase_set_delay))
-                
-                self.microwaves.set(freq*MHz, amplitude=amp, phase=104.5/360.0, profile=profile_target,
-                                         phase_mode=ad9910.PHASE_MODE_TRACKING,
-                                         ref_time_mu=t_start)
-
-                at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+4*pi_2_time*us-phase_set_delay))
-                
-                self.microwaves.set(freq*MHz, amplitude=amp, phase=313.4/360.0, profile=profile_target,
+                self.microwaves.set(freq*MHz, amplitude=amp, phase=((0.0)%360)/360.0, profile=profile_target,
                                          phase_mode=ad9910.PHASE_MODE_TRACKING,
                                          ref_time_mu=t_start)
 
 
-                at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+5*pi_2_time*us-phase_set_delay))
+                at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+3*pi_2_time*us-phase_set_delay))
                 
-                self.microwaves.set(freq*MHz, amplitude=amp, phase=46.6/360.0, profile=profile_target,
+                self.microwaves.set(freq*MHz, amplitude=amp, phase=((255.5)%360)/360.0, profile=profile_target,
                                          phase_mode=ad9910.PHASE_MODE_TRACKING,
                                          ref_time_mu=t_start)
 
+                at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+4*pi_2_time*us-phase_set_delay))
                 
-                at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+5*pi_2_time*us))
+                self.microwaves.set(freq*MHz, amplitude=amp, phase=((46.6)%360)/360.0, profile=profile_target,
+                                         phase_mode=ad9910.PHASE_MODE_TRACKING,
+                                         ref_time_mu=t_start)
+                
+
+                at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+4*pi_2_time*us))
 
                 
-                with parallel:
-                    self.ttl12.off()
-                    self.ttl10.on()
-                delay(5000*ns)
+                delay(200*ns)
+                x=313.4/360.0
+                delay(200*ns)
+                
+                at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+5*pi_2_time*us-phase_set_delay))
+
+                
+                
+                self.microwaves.set(freq*MHz, amplitude=amp, phase=((313.4)%360)/360.0, profile=profile_target,
+                                         phase_mode=ad9910.PHASE_MODE_TRACKING,
+                                         ref_time_mu=t_start)
+                
+                at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+5*pi_2_time*us))
+                
                 with parallel:
                     self.ttl12.on()
+                    self.ttl10.on()
+                    self.ttl22.on()
+                delay(4600*ns)
+                with parallel:
+                    self.ttl12.off()
                     self.ttl10.off()
+                    self.ttl22.off()
                     
 
 
+            with parallel:
+                self.ttl12.off()
+                self.ttl10.off()
+                self.ttl22.off()
 
+            delay(pi_2_time/2*us)
+            with parallel:
+                self.ttl12.off()
+                self.ttl10.on()
+                self.ttl22.on()
+                
+            with parallel:
+                self.ttl12.on()
+                self.ttl10.on()
+                self.ttl22.on()
             
-            
-            self.microwaves.sw.off()
-            self.urukul2_ch1.sw.off()
+            #self.microwaves.sw.off()
+            #self.urukul2_ch1.sw.off()
         
 
         if mode == 3 and pi_2_time  > 3.0 and pulses < 400:
@@ -227,8 +254,8 @@ class WimperisSequence(HasEnvironment):
             
             at_mu(t_start)
 
-            x = 46.6/360.0
-            self.microwaves.set(freq*MHz, amplitude=amp, phase=30.0/360.0, profile=profile_target,
+            x = 313.4/360.0
+            self.microwaves.set(freq*MHz, amplitude=amp, phase=313.4/360.0, profile=profile_target,
                                  phase_mode=ad9910.PHASE_MODE_TRACKING,
                                  ref_time_mu=t_start)
 
@@ -246,8 +273,9 @@ class WimperisSequence(HasEnvironment):
             self.urukul2_ch1.sw.on()
 
             with parallel:
-                self.ttl12.on()
+                self.ttl12.off()
                 self.ttl10.off()
+                self.ttl22.off()
 
 
 
@@ -258,34 +286,38 @@ class WimperisSequence(HasEnvironment):
                 
 
                     
-                self.microwaves.set(freq*MHz, amplitude=amp, phase=((x*360.0+208.9)%360)/360.0, profile=profile_target,
+                self.microwaves.set(freq*MHz, amplitude=amp, phase=((x*360.0-208.9)%360)/360.0, profile=profile_target,
                                          phase_mode=ad9910.PHASE_MODE_TRACKING,
                                          ref_time_mu=t_start)
 
                 at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+2*pi_2_time*us-phase_set_delay))
                 
-                self.microwaves.set(freq*MHz, amplitude=amp, phase=((x*360.0-46.6)%360)/360.0, profile=profile_target,
+                self.microwaves.set(freq*MHz, amplitude=amp, phase=((x*360.0-104.5)%360)/360.0, profile=profile_target,
                                          phase_mode=ad9910.PHASE_MODE_TRACKING,
                                          ref_time_mu=t_start)
 
 
                 at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+3*pi_2_time*us-phase_set_delay))
                 
-                self.microwaves.set(freq*MHz, amplitude=amp, phase=((x*360.0+57.9)%360)/360.0, profile=profile_target,
+                self.microwaves.set(freq*MHz, amplitude=amp, phase=((x*360.0+255.5)%360)/360.0, profile=profile_target,
                                          phase_mode=ad9910.PHASE_MODE_TRACKING,
                                          ref_time_mu=t_start)
 
                 at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+4*pi_2_time*us-phase_set_delay))
                 
-                self.microwaves.set(freq*MHz, amplitude=amp, phase=((x*360.0+266.8)%360)/360.0, profile=profile_target,
+                self.microwaves.set(freq*MHz, amplitude=amp, phase=((x*360.0-208.9)%360)/360.0, profile=profile_target,
                                          phase_mode=ad9910.PHASE_MODE_TRACKING,
                                          ref_time_mu=t_start)
+                
+
+                at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+4*pi_2_time*us))
+
                 
                 delay(200*ns)
                 x=phases[i]
                 delay(200*ns)
                 
-                at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+5*pi_2_time*us-phase_set_delay))
+                at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+5*pi_2_time*us-phase_set_delay/2))
 
                 
                 
@@ -296,17 +328,20 @@ class WimperisSequence(HasEnvironment):
                 at_mu(t_start+self.core.seconds_to_mu(t_on+5*i*(pi_2_time*us+5000*ns)+5*pi_2_time*us))
                 
                 with parallel:
-                    self.ttl12.off()
+                    self.ttl12.on()
                     self.ttl10.on()
+                    self.ttl22.on()
                 delay(4600*ns)
                 with parallel:
-                    self.ttl12.on()
+                    self.ttl12.off()
                     self.ttl10.off()
+                    self.ttl22.off()
                     
 
-
-
+            with parallel:
+                self.ttl12.on()
+                self.ttl10.on()
+                self.ttl22.on()
             
-            
-            self.microwaves.sw.off()
-            self.urukul2_ch1.sw.off()
+            #self.microwaves.sw.off()
+            #self.urukul2_ch1.sw.off()

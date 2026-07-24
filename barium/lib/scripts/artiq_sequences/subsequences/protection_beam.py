@@ -20,7 +20,7 @@ class ProtectionCool(HasEnvironment):
     @kernel(flags={"fast-math"})
     def run(self, dur, sp_power, repump_power, use_133):
 
-        self.urukul1_ch0.set_att(sp_power*dB)
+        self.urukul1_ch0.set_att(11*dB)
         self.repump_AOM.set_att(repump_power*dB)
         
         self.urukul1_ch0.sw.on()

@@ -72,7 +72,6 @@ class script_semaphore(object):
         actually paused'''
         if should_pause:
             request = Deferred()
-            print('made request', request)
             self.pause_requests.append(request)
             if not self.pause_lock.locked:
                 # if not already paused

@@ -1,6 +1,6 @@
 import traceback
 import labrad
-
+import time
 
 
 class experiment_info(object):
@@ -37,6 +37,7 @@ class experiment(experiment_info):
         self.min_progress = min_progress
         self.max_progress = max_progress
         self.should_stop = False
+        self.queued_parameter_snapshot = None
 
     def _connect(self):
         if self.cxn is None:
@@ -82,30 +83,70 @@ class experiment(experiment_info):
                     self.cxn.disconnect()
                     self.cxn = None
 
-    def _initialize(self, cxn, context, ident):
-        self._load_required_parameters()
-        self.initialize(cxn, context, ident)
-        self.sc.launch_confirmed(ident)
+    # def _initialize(self, cxn, context, ident):
+    #     if hasattr(self, 'queued_parameter_snapshot') and self.queued_parameter_snapshot is not None:
+    #         print("Use queued parameter snapshot")
+    #         self.parameters.update(self.queued_parameter_snapshot)
+    #     else:
+    #         print("No queued parameter snapshot found, loading required parameters")
+    #         self._load_required_parameters()
+    #     self.initialize(cxn, context, ident)
+    #     self.sc.launch_confirmed(ident)
 
+    def _initialize(self, cxn, context, ident):
+
+        if hasattr(self, 'queued_parameter_snapshot') and self.queued_parameter_snapshot is not None:
+            self.parameters.update(self.queued_parameter_snapshot)
+
+        else:
+            self._load_required_parameters()
+        # self.reinitialize(cxn, context, ident)
+        self.initialize(cxn, context, ident)
+  
+        self.sc.launch_confirmed(ident)
     def _run(self, cxn, context):
+        parameters_used=self.parameters
+        # self.run(cxn, context,parameters_used)
         self.run(cxn, context)
 
+    # def _load_required_parameters(self, overwrite=False):
+    #     d = self._load_parameters_dict(self.required_parameters)
+    #     print("Loaded required parameters:", d)
+    #     self.parameters.update(d)
+
     def _load_required_parameters(self, overwrite=False):
-        d = self._load_parameters_dict(self.required_parameters)
-        self.parameters.update(d, overwrite=overwrite)
+
+        snapshot_load = getattr(self, 'queued_parameter_snapshot', None)
+
+        if snapshot_load is not None:
+
+            # convert list of tuples → dict
+            d = dict(snapshot_load)
+
+
+            self.parameters.update(d)
+
+        else:
+
+            # d = self._load_parameters_dict(self.required_parameters)
+            d=self.parameters
+
+
+            self.parameters.update(d)
 
     def _load_parameters_dict(self, params):
         '''loads the required parameter into a treedict'''
         d = dict()
         for collection, parameter_name in params:
             try:
-                value = self.pv.get_parameter(collection, parameter_name)
+                value = self.pv.get_parameter(collection, parameter_name,False)
             except Exception as e:
                 print(e)
                 message = "In {}: Parameter {} not found among Parameter Vault parameters"
                 raise Exception (message.format(self.name, (collection, parameter_name)))
             else:
-                d['{0}.{1}'.format(collection, parameter_name)] = value
+                string = isinstance(value[1][0], str) 
+                d['{0}.{1}'.format(collection, parameter_name)] = value[1][0] if string else value[1][-1]
         return d
 
     def set_parameters(self, parameter_dict):
@@ -123,6 +164,9 @@ class experiment(experiment_info):
             message = "Incorrect input type for the replacement dictionary"
             raise Exception(message)
         self.parameters.update(udpate_dict)
+
+    def set_parameter_snapshot(self, snapshot):
+        self.queued_parameter_snapshot = snapshot
 
     def reload_some_parameters(self, params):
         d = self._load_parameters_dict(params)
@@ -151,7 +195,12 @@ class experiment(experiment_info):
 
     def make_experiment(self, subexprt_cls):
         subexprt = subexprt_cls(cxn=self.cxn)
+
         subexprt._connect()
+
+        self.parameters['test'] = 1
+
+        subexprt.parameters=self.parameters
         subexprt._load_required_parameters()
         return subexprt
 

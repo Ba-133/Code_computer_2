@@ -10,5 +10,9 @@ class MicrowavesSub(pulse_sequence):
                       ('MicrowavesSub', 'Frequency'),
                       ('MicrowavesSub', 'RF_Amp'),
                       ('MicrowavesSub', 'RF_Att'),
+                    ('MicrowavesSub', 'Pulse_Duration_2'),
+                      ('MicrowavesSub', 'Frequency_2'),
+                      ('MicrowavesSub', 'RF_Amp_2'),
+                      ('MicrowavesSub', 'RF_Att_2'),
                           ]
 

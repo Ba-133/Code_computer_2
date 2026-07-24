@@ -18,14 +18,25 @@ class repeat_reload(experiment):
     
     def initialize(self, cxn, context, ident):
         self.script = self.make_experiment(self.script_cls)
+
+        if self.queued_parameter_snapshot is not None:
+            self.script.parameters.update(self.queued_parameter_snapshot)
+        else:
+            self.script.reload_all_parameters()
+
         self.script.initialize(cxn, context, ident)
+
         if self.save_data:
             self.navigate_data_vault(cxn, context)
     
     def run(self, cxn, context):
         for i in range(self.repetitions):
             if self.pause_or_stop(): return
-            self.script.reload_all_parameters()
+            if self.parameter_snapshot is not None:
+                self.script.parameters.update(self.parameter_snapshot)
+            else:
+                print("No parameter snapshot found, reloading all parameters")
+                self.script.reload_all_parameters()
             self.script.set_progress_limits(100.0 * i / self.repetitions, 100.0 * (i + 1) / self.repetitions )
             result = self.script.run(cxn, context)
             if self.script.should_stop: return

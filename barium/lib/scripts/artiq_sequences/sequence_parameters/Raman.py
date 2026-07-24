@@ -9,9 +9,11 @@ from .E2LaserSub import E2LaserSub
 from .CabinetShelving import CabinetShelving 
 from .StatePrep138 import StatePrep138
 from .ShelvingSub import ShelvingSub 
+from .MicrowaveAutomaticCalibration import MicrowaveAutomaticCalibration 
+from .CabinetCalibration import CabinetCalibration
 
 class Raman(pulse_sequence):
 
     required_parameters = []
 
-    required_subsequences = [DopplerCooling,StateDetection,DeshelvingSub,StatePrep,RamanSidebandCooling,E2LaserSub,CabinetShelving,StatePrep138,ShelvingSub]
+    required_subsequences = [DopplerCooling,StateDetection,DeshelvingSub,StatePrep,RamanSidebandCooling,E2LaserSub,CabinetShelving,StatePrep138,ShelvingSub,MicrowaveAutomaticCalibration,CabinetCalibration]

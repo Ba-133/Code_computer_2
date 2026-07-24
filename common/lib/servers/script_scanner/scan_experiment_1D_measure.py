@@ -21,8 +21,13 @@ class scan_experiment_1D_measure(experiment):
         return 'Scanning {0} in {1} while measuring {2}'.format(self.parameter, scan_name, measure_name)
     
     def initialize(self, cxn, context, ident):
+        print("Initialize scan_experiment_1D_measure, make experiment")
         self.scan_script = self.make_experiment(self.scan_script_cls)
+        if self.queued_parameter_snapshot is not None:
+            self.scan_script.set_parameter_snapshot(self.queued_parameter_snapshot)
         self.measure_script = self.make_experiment(self.measure_script_cls)
+        if self.queued_parameter_snapshot is not None:
+            self.measure_script.set_parameter_snapshot(self.queued_parameter_snapshot)
         self.scan_script.initialize(cxn, context, ident)
         self.measure_script.initialize(cxn, context, ident)
         self.navigate_data_vault(cxn, context)

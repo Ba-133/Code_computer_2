@@ -64,7 +64,7 @@ class photon_correlation(experiment):
         '''
 
         exp_num = 0
-
+        #print("run parameters",self.p)
         keys_temp = list(self.p.keys())[:-1]
         params_temp = list(self.p.values())[:-1]
         keys = []
@@ -84,6 +84,7 @@ class photon_correlation(experiment):
                 return
             mean_pmt_count = 0.0
             s = time.time()
+            #print("keys and parameters:",keys,params)
 
             self.artiq.program_pulse_sequence("photon_correlation.py", keys, params)
             s1 = time.time()

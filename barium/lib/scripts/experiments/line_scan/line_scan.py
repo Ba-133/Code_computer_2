@@ -48,8 +48,8 @@ class line_scan(experiment):
         self.cxn = labrad.connect(name = 'LineScan')
         self.password = os.environ['LABRADPASSWORD']
         self.artiq = self.cxn.artiq_server
-        self.windfreak = self.cxn.windfreak_server
-        self.windfreak2 = self.cxn.windfreak_server2
+        self.windfreak = self.cxn.windfreak_server_1945
+        self.windfreak2 = self.cxn.windfreak_server_1946
 
         self.grapher = self.cxn.real_simple_grapher
         self.dv = self.cxn.data_vault

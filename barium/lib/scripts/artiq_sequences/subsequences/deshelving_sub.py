@@ -39,8 +39,8 @@ class Deshelving(HasEnvironment):
         delay(dur*us)
 ##
         self.microwaves.sw.on()
-##
+####
         with parallel:
             self.ttl12.off()
             self.ttl10.off()
-            self.ttl22.on()
+            #self.ttl22.off()

@@ -83,13 +83,17 @@ class DDS_channel(QFrame):
         self.on_switch = TextChangingButton(('On','Off'))
         self.on_switch.setFont(QFont('MS Shell Dlg 2', pointSize=10))
 
-
+        # buttons
+        self.initialize_switch = QPushButton(('Initialize'))
+        self.initialize_switch.setFont(QFont('MS Shell Dlg 2', pointSize=10))
+        
         # add widgets to layout
         layout.addWidget(chan_label, 2, 0)
         layout.addWidget(self.freq, 2, 1)
         layout.addWidget(self.amp, 2, 2)
         layout.addWidget(self.att, 2, 3)
         layout.addWidget(self.on_switch, 2, 5)
+        layout.addWidget(self.initialize_switch, 2, 6)
 
 
 

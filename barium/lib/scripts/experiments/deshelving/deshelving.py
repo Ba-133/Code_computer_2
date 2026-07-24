@@ -45,8 +45,9 @@ class deshelving(experiment):
         self.dv = self.cxn.data_vault
         
         # Define variables to be used
+        
         self.p = self.parameters
-
+        print(self.p)
         self.cycles = self.p['Deshelving.cycles']
         self.start_time = self.p['Deshelving.Start_Time']
         self.stop_time = self.p['Deshelving.Stop_Time']

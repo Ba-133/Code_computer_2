@@ -36,7 +36,7 @@ class LineScan(EnvExperiment):
             self.core.break_realtime()
             self.dc.run(self.dc_time, self.dc_cool_power,self.dc_repump_power)
             #self.sp.run(self.sp_time, self.sp_sp_power,self.sp_repump_power)
-            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power,self.wait_dur, True)
+            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power, self.wait_dur, True)
             #self.dc_raw.run(self.dc_time, self.dc_cool_power,self.dc_repump_power)
             x = self.dc.fetch_count()
             delay(30*us)
@@ -61,10 +61,17 @@ class LineScan(EnvExperiment):
         self.dc_repump_power = float(self.p['DopplerCooling.RepumpPower'])
         self.sp_time = float(self.p['StatePrep.duration'])
         self.sp_sp_power = float(self.p['StatePrep.StatePrepPower'])
-        self.sp_repump_power = float(self.p['StatePrep.RepumpPower'])        
-        self.sd_time = float(self.p['LineScan.Duration'])
+        self.sp_repump_power = float(self.p['StatePrep.RepumpPower'])
+
+        
+        self.sd_time = float(self.p['StateDetection.duration'])
         self.sd_cool_power = float(self.p['StateDetection.CoolingPower'])
-        self.sd_repump_power = float(self.p['StateDetection.RepumpPower'])          
+        self.sd_repump_power = float(self.p['StateDetection.RepumpPower'])
+        self.sd_cooling_freq = float(self.p['StateDetection.CoolingFrequency'])
+        self.sd_cooling_amp = float(self.p['StateDetection.CoolingAmplitude'])
+        self.sd_detect_freq = float(self.p['StateDetection.DetectionFrequency'])
+        self.sd_detect_amp = float(self.p['StateDetection.DetectionAmplitude'])
+        self.sd_change_freq = float(self.p['StateDetection.ChangeFrequency'])          
 
         
         self.dc_counts = [0]*self.cycles

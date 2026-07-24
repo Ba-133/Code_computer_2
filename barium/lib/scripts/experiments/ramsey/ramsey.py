@@ -21,10 +21,12 @@ class ramsey(experiment):
                       ('Ramsey', 'Time_Step'),
                       ('Ramsey', 'dc_threshold'),
                       ('Ramsey', 'RF_Amp'),
+                      ('Ramsey', 'RF_Att'),
                       ('Ramsey', 'Frequency'),
                       ('Ramsey', 'exps_to_average'),
                       ('Ramsey', 'Mode'),
                       ('Ramsey', 'Pulse_Duration'),
+                      ('Ramsey', 'Type')
 
                       ]
 
@@ -64,9 +66,16 @@ class ramsey(experiment):
         self.step_time = self.p['Ramsey.Time_Step']
 
         self.mode = self.p['Ramsey.Mode']
+        self.type = self.p['Ramsey.Type']
 
         self.dc_thresh = self.p['Ramsey.dc_threshold']
-
+        
+        if self.type == 'Normal':
+            self.p['Ramsey.Type'] = "0"
+        elif self.type == 'SpinEcho':
+            self.p['Ramsey.Type'] = "1"
+        elif self.type == "NormalY":
+            self.p['Ramsey.Type'] = "2"
 
 
         self.shelve_power = self.p['E2LaserSub.ShelvingPower']

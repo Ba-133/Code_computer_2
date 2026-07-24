@@ -49,18 +49,19 @@ class e2_laser_sweep(EnvExperiment):
             self.dc.run(self.dc_time, self.dc_cool_power,self.dc_repump_power)
             self.sp.run(self.sp_time, self.sp_sp_power,self.sp_repump_power,self.sp_use_133)
             if self.MM_dur > 0:
-                self.microwaves.run(self.MM_dur,self.MM_Freq, self.MM_Amp, self.MM_Att, 1.0, 1, 0,self.phases)
+                self.microwaves.run(self.MM_dur,self.MM_Freq, self.MM_Amp, self.MM_Att, 1.0, 1, 0,self.phases,0)
             if self.use_sbc == 1:
                 self.sbc.run(self.sbc_dur, self.sbc_deshelve_time, self.sbc_sbc_cycles, self.sbc_sp_cycles, self.sbc_sp_time, self.sbc_deshelve_power)
             if self.use_raman_sbc_r == 1:
                 self.sbc_r.run(self.sbc_r_dur, self.sbc_r_rf_freq_scan, self.sbc_r_rf_amp_scan, self.sbc_r_rf_freq_static, self.sbc_r_rf_amp_static, self.sbc_r_sp_power, self.sbc_r_repump_power, self.sbc_r_pulsed, self.sbc_r_pulse_dur, self.sbc_r_op_dur, self.sbc_r_cycles)
-            if self.sp_use_1762 == 1:
-                self.sp_138.run(self.sp_shelve_dur,self.sp_deshelve_dur, self.sp_cycles) 
+##            if self.sp_use_1762 == 1:
+##                self.sp_138.run(self.sp_shelve_dur,self.sp_deshelve_dur, self.sp_cycles)
+            #Warning this was commented out on 2/25/2026 (2 lines of codes)
             if self.use_cabinet == 1:
-                self.cs.run(self.c_shelve_pulse_duration,self.c_shelve_pulse_duration_2,self.c_shelve_pulse_duration_3,self.c_shelve_pulse_duration_4,self.c_shelve_pulse_duration_5)
+                self.cs.run(self.c_shelve_pulse_duration,self.c_shelve_pulse_duration_2,self.c_shelve_pulse_duration_3,self.c_shelve_pulse_duration_4,self.c_shelve_pulse_duration_5,self.ss_dds_att)
             else:
-                self.ss.run(self.pulse_duration,self.sh_deshelve_power)
-            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power)
+                self.ss.run(self.pulse_duration,self.sh_deshelve_power, self.ss_dds_att,self.channel)
+            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power, False, self.sd_cooling_freq,self.sd_detect_freq,self.sd_cooling_amp,self.sd_detect_amp,self.sd_change_freq)
             self.ds.run(self.deshelve_time, self.deshelve_power, self.deshelve_cool_power, self.deshelve_repump_power)
             x = self.dc.fetch_count()
             delay(30*us)
@@ -104,13 +105,24 @@ class e2_laser_sweep(EnvExperiment):
         self.sd_time = float(self.p['StateDetection.duration'])
         self.sd_cool_power = float(self.p['StateDetection.CoolingPower'])
         self.sd_repump_power = float(self.p['StateDetection.RepumpPower'])
+        self.sd_cooling_freq = float(self.p['StateDetection.CoolingFrequency'])
+        self.sd_cooling_amp = float(self.p['StateDetection.CoolingAmplitude'])
+        self.sd_detect_freq = float(self.p['StateDetection.DetectionFrequency'])
+        self.sd_detect_amp = float(self.p['StateDetection.DetectionAmplitude'])
+        self.sd_change_freq = float(self.p['StateDetection.ChangeFrequency'])
+
         
+
         self.deshelve_time = float(self.p['DeshelvingSub.duration'])
         self.deshelve_power = float(self.p['DeshelvingSub.DeshelvingPower'])
         self.deshelve_cool_power = float(self.p['DeshelvingSub.CoolingPower'])
         self.deshelve_repump_power = float(self.p['DeshelvingSub.RepumpPower'])
+        
         self.pulse_duration = float(self.p['E2LaserSub.Pulse_Duration'])
         self.sh_deshelve_power = float(self.p['E2LaserSub.DeshelvingPower'])
+        self.ss_dds_att = float(self.p['E2LaserSub.DDS_att'])
+        self.channel = float(self.p['E2LaserSub.channel'])
+
         self.sbc_dur = float(self.p['SidebandCooling.duration'])
         self.sbc_sp_cycles = float(self.p['SidebandCooling.StatePrepCycles'])
         self.sbc_sp_time = float(self.p['SidebandCooling.StatePrepTime'])
@@ -124,6 +136,8 @@ class e2_laser_sweep(EnvExperiment):
         self.c_shelve_pulse_duration_3 = float(self.p['CabinetShelving.Pulse_Duration_3'])
         self.c_shelve_pulse_duration_4 = float(self.p['CabinetShelving.Pulse_Duration_4'])
         self.c_shelve_pulse_duration_5 = float(self.p['CabinetShelving.Pulse_Duration_5'])
+
+
 
         self.sbc_r_dur = float(self.p['RamanSidebandCooling.Duration'])
         self.sbc_r_rf_amp_scan = float(self.p['RamanSidebandCooling.RF_Scan_Amp'])

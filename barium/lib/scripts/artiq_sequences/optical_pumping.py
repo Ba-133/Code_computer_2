@@ -12,7 +12,7 @@ import barium.lib.scripts.artiq_sequences.subsequences.cabinet_shelving as cabin
 
 
 
-class Deshelving(EnvExperiment): 
+class OpticalPumping(EnvExperiment): 
     def build(self):
         self.setattr_device("core")
         self.dc = doppler_cooling.DopplerCooling(self)
@@ -40,7 +40,7 @@ class Deshelving(EnvExperiment):
             self.dc.run(self.dc_time, self.dc_cool_power,self.dc_repump_power)
             self.sp.run(self.sp_time, self.sp_sp_power,self.sp_repump_power,self.sp_use_133)
             self.ss.run(self.shelve_time, self.shelve_power, self.shelve_repump_power)
-            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power)
+            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power, False, self.sd_cooling_freq,self.sd_detect_freq,self.sd_cooling_amp,self.sd_detect_amp,self.sd_change_freq)
             self.ds.run(self.deshelve_time_2, self.deshelve_power, self.deshelve_cool_power, self.deshelve_repump_power)
             x = self.dc.fetch_count()
             delay(1*ms)
@@ -74,6 +74,13 @@ class Deshelving(EnvExperiment):
         self.sd_time = float(self.p['StateDetection.duration'])
         self.sd_cool_power = float(self.p['StateDetection.CoolingPower'])
         self.sd_repump_power = float(self.p['StateDetection.RepumpPower'])
+        self.sd_cooling_freq = float(self.p['StateDetection.CoolingFrequency'])
+        self.sd_cooling_amp = float(self.p['StateDetection.CoolingAmplitude'])
+        self.sd_detect_freq = float(self.p['StateDetection.DetectionFrequency'])
+        self.sd_detect_amp = float(self.p['StateDetection.DetectionAmplitude'])
+        self.sd_change_freq = float(self.p['StateDetection.ChangeFrequency'])
+
+        
         
         self.shelve_time = float(self.p['ShelvingSub.duration'])
         self.shelve_power = float(self.p['ShelvingSub.ShelvePower'])

@@ -43,7 +43,7 @@ class Deshelving(EnvExperiment):
             self.ss.run(self.shelve_time, self.shelve_power, self.shelve_repump_power)
             if self.deshelve_time > 1.0:
                 self.ds.run(self.deshelve_time, self.deshelve_power, self.deshelve_cool_power, self.deshelve_repump_power)
-            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power)
+            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power, False, self.sd_cooling_freq,self.sd_detect_freq,self.sd_cooling_amp,self.sd_detect_amp,self.sd_change_freq)
             self.ds.run(self.deshelve_time_2, self.deshelve_power, self.deshelve_cool_power, self.deshelve_repump_power)
             x = self.dc.fetch_count()
             delay(1*ms)
@@ -80,7 +80,16 @@ class Deshelving(EnvExperiment):
         
         self.sd_time = float(self.p['StateDetection.duration'])
         self.sd_cool_power = float(self.p['StateDetection.CoolingPower'])
-        self.sd_repump_power = float(self.p['StateDetection.RepumpPower']) 
+        self.sd_repump_power = float(self.p['StateDetection.RepumpPower'])
+        self.sd_cooling_freq = float(self.p['StateDetection.CoolingFrequency'])
+        self.sd_cooling_amp = float(self.p['StateDetection.CoolingAmplitude'])
+        self.sd_detect_freq = float(self.p['StateDetection.DetectionFrequency'])
+        self.sd_detect_amp = float(self.p['StateDetection.DetectionAmplitude'])
+        self.sd_change_freq = float(self.p['StateDetection.ChangeFrequency'])
+        
+
+
+        
         self.shelve_time = float(self.p['ShelvingSub.duration'])
         self.shelve_power = float(self.p['ShelvingSub.ShelvePower'])
         self.shelve_repump_power = float(self.p['ShelvingSub.RepumpPower'])

@@ -8,6 +8,11 @@ class StateDetection(pulse_sequence):
                       ('StateDetection', 'duration'),
                       ('StateDetection', 'CoolingPower'),
                       ('StateDetection', 'RepumpPower'),
-                        ('StateDetection', 'Doppler_Cooling_Threshold')
-
+                      ('StateDetection', 'DetectionFrequency'),
+                      ('StateDetection', 'DetectionAmplitude'),
+                      ('StateDetection', 'CoolingFrequency'),
+                      ('StateDetection', 'CoolingAmplitude'),
+                      ('StateDetection', 'ChangeFrequency'),
+                      ('StateDetection', 'State_Detection_Threshold'),
+                      ('StateDetection', 'Use_Time_Tags')
                           ]

@@ -4,6 +4,7 @@ import time
 
 import numpy as np
 import barium.lib.scripts.artiq_sequences.subsequences.doppler_cooling_2 as doppler_cooling
+import barium.lib.scripts.artiq_sequences.subsequences.cabinet_shelving as cabinet_shelving
 import barium.lib.scripts.artiq_sequences.subsequences.e2_laser_sub as e2laser 
 import barium.lib.scripts.artiq_sequences.subsequences.state_detection as state_detection
 import barium.lib.scripts.artiq_sequences.subsequences.deshelving_sub as deshelving
@@ -12,6 +13,7 @@ import barium.lib.scripts.artiq_sequences.subsequences.sideband_cooling as sideb
 import barium.lib.scripts.artiq_sequences.subsequences.raman_sideband_cooling as raman_sideband_cooling
 import barium.lib.scripts.artiq_sequences.subsequences.state_prep_138 as state_prep_138
 import barium.lib.scripts.artiq_sequences.subsequences.microwaves as microwaves 
+import barium.lib.scripts.artiq_sequences.subsequences.e2_laser_sub_pulse_shaping as e2laser_ps
 
 
 class e2_laser_sweep(EnvExperiment): 
@@ -26,7 +28,8 @@ class e2_laser_sweep(EnvExperiment):
         self.sbc_r = raman_sideband_cooling.RamanSidebandCooling(self)
         self.sp_138 = state_prep_138.StatePrep138(self)
         self.microwaves = microwaves.Microwaves(self)
-        
+        self.ss_ps = e2laser_ps.E2LaserPS(self)
+
         self.dc_counts = []
         self.sd_counts = []
         self.col_time = 100
@@ -54,13 +57,14 @@ class e2_laser_sweep(EnvExperiment):
                 self.sbc_r.run(self.sbc_r_dur, self.sbc_r_rf_freq_scan, self.sbc_r_rf_amp_scan, self.sbc_r_rf_freq_static, self.sbc_r_rf_amp_static, self.sbc_r_sp_power, self.sbc_r_repump_power, self.sbc_r_pulsed, self.sbc_r_pulse_dur, self.sbc_r_op_dur, self.sbc_r_cycles)
 
 
-            if self.sp_use_1762 == 1:
-                self.sp_138.run(self.sp_shelve_dur,self.sp_deshelve_dur, self.sp_cycles)
+##            if self.sp_use_1762 == 1:
+##                self.sp_138.run(self.sp_shelve_dur,self.sp_deshelve_dur, self.sp_cycles)
+##                self.sp_138.run(self.c_shelve_pulse_duration_2,self.c_shelve_pulse_duration_3,self.c_shelve_pulse_duration_4,self.sp_shelve_dur,self.sp_deshelve_dur,self.sp_cycles,self.MM_dur,self.MM_Freq, self.MM_Amp, self.MM_Att,self.MM_dur_2,self.MM_Freq_2, self.MM_Amp_2, self.MM_Att_2)
             if self.wait_time > 1.0:
                 delay(self.wait_time*us)
-
-            self.ss.run(self.pulse_duration,self.sh_deshelve_power)
-            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power)
+            self.ss.run(self.pulse_duration,self.sh_deshelve_power,self.ss_dds_att,self.channel)
+            #self.ss_ps.run(self.pulse_duration,self.sh_deshelve_power, self.ss_dds_freq,self.ss_dds_att)
+            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power, False, self.sd_cooling_freq,self.sd_detect_freq,self.sd_cooling_amp,self.sd_detect_amp,self.sd_change_freq)
             self.ds.run(self.deshelve_time, self.deshelve_power, self.deshelve_cool_power, self.deshelve_repump_power)
             x = self.dc.fetch_count()
             delay(1*ms)
@@ -80,6 +84,15 @@ class e2_laser_sweep(EnvExperiment):
         self.p = dict(zip(keys, vals))
         self.cycles = int(self.p['E2RabiFlop.Sequences_Per_Point'])
         self.wait_time = int(self.p['E2RabiFlop.Wait_Time'])
+
+        self.c_shelve_pulse_duration = float(self.p['CabinetShelving.Pulse_Duration'])
+        self.c_shelve_pulse_duration_2 = float(self.p['CabinetShelving.Pulse_Duration_2'])
+        self.c_shelve_pulse_duration_3 = float(self.p['CabinetShelving.Pulse_Duration_3'])
+        self.c_shelve_pulse_duration_4 = float(self.p['CabinetShelving.Pulse_Duration_4'])
+        self.c_shelve_pulse_duration_5 = float(self.p['CabinetShelving.Pulse_Duration_5'])
+        self.ss_dds_att = float(self.p['E2LaserSub.DDS_att'])
+        self.channel = float(self.p['E2LaserSub.channel'])
+        
         self.dc_time = float(self.p['DopplerCooling.duration'])
         self.dc_cool_power = float(self.p['DopplerCooling.CoolingPower'])
         self.dc_repump_power = float(self.p['DopplerCooling.RepumpPower'])
@@ -96,13 +109,27 @@ class e2_laser_sweep(EnvExperiment):
         
         self.sd_time = float(self.p['StateDetection.duration'])
         self.sd_cool_power = float(self.p['StateDetection.CoolingPower'])
-        self.sd_repump_power = float(self.p['StateDetection.RepumpPower']) 
+        self.sd_repump_power = float(self.p['StateDetection.RepumpPower'])
+        self.sd_cooling_freq = float(self.p['StateDetection.CoolingFrequency'])
+        self.sd_cooling_amp = float(self.p['StateDetection.CoolingAmplitude'])
+        self.sd_detect_freq = float(self.p['StateDetection.DetectionFrequency'])
+        self.sd_detect_amp = float(self.p['StateDetection.DetectionAmplitude'])
+        self.sd_change_freq = float(self.p['StateDetection.ChangeFrequency'])
+
+
+
+        
         self.deshelve_time = float(self.p['DeshelvingSub.duration'])
         self.deshelve_power = float(self.p['DeshelvingSub.DeshelvingPower'])
         self.deshelve_cool_power = float(self.p['DeshelvingSub.CoolingPower'])
         self.deshelve_repump_power = float(self.p['DeshelvingSub.RepumpPower'])
+        
         self.pulse_duration = float(self.p['E2LaserSub.Pulse_Duration'])
         self.sh_deshelve_power = float(self.p['E2LaserSub.DeshelvingPower'])
+        self.ss_dds_freq = float(self.p['E2LaserSub.DDS_Frequency'])
+        self.ss_dds_att = float(self.p['E2LaserSub.DDS_att'])
+
+
         self.sbc_dur = float(self.p['SidebandCooling.duration'])
         self.sbc_sp_cycles = float(self.p['SidebandCooling.StatePrepCycles'])
         self.sbc_sp_time = float(self.p['SidebandCooling.StatePrepTime'])
@@ -128,6 +155,10 @@ class e2_laser_sweep(EnvExperiment):
         self.MM_Freq = float(self.p['MicrowavesSub.Frequency'])
         self.MM_Amp = float(self.p['MicrowavesSub.RF_Amp'])
         self.MM_Att = int(self.p['MicrowavesSub.RF_Att'])
+        self.MM_dur_2 = float(self.p['MicrowavesSub.Pulse_Duration_2'])
+        self.MM_Freq_2 = float(self.p['MicrowavesSub.Frequency_2'])
+        self.MM_Amp_2 = float(self.p['MicrowavesSub.RF_Amp_2'])
+        self.MM_Att_2 = int(self.p['MicrowavesSub.RF_Att_2'])
         self.phases = []
 
 

@@ -41,11 +41,20 @@ class simple_selection_delegate(QAbstractItemDelegate):
             model.setData(index, QtCore.QVariant(self.parent.uiValue.currentText()))
 
 class SelectionSimpleEditor(base, form):
+    EXTRA_TEXT_DEFAULTS = {
+        ('MicrowaveRabiFlop', 'Use_138'): 'use channel 2 and 3',
+    }
+
     def __init__(self, parent=None):
         super(SelectionSimpleEditor, self).__init__(parent)
         self.setupUi(self)
         self._dataMapper = QDataWidgetMapper(self)
         self._dataMapper.setItemDelegate(simple_selection_delegate(self))
+        self._settings = QSettings('script_scanner_gui',
+                                   'selection_property_text')
+        self._extra_text_key = None
+        self.uiExtraText.setVisible(False)
+        self.uiExtraText.textChanged.connect(self.on_extra_text_changed)
 
     def setModel(self, proxyModel):
         self._proxyModel = proxyModel
@@ -56,6 +65,29 @@ class SelectionSimpleEditor(base, form):
     
     def setSelection(self, current):
         self.uiValue.clear()
+        self.set_extra_text_selection(current)
         parent = current.parent()
         self._dataMapper.setRootIndex(parent)
         self._dataMapper.setCurrentModelIndex(current)
+
+    def set_extra_text_selection(self, current):
+        node = current.internalPointer()
+        key = (node.data(2), node.data(0))
+        self._extra_text_key = key if key in self.EXTRA_TEXT_DEFAULTS else None
+        self.uiExtraText.setVisible(self._extra_text_key is not None)
+        if self._extra_text_key is None:
+            return
+
+        settings_key = '/'.join(self._extra_text_key)
+        text = self._settings.value(settings_key,
+                                    self.EXTRA_TEXT_DEFAULTS[key],
+                                    type=str)
+        self.uiExtraText.blockSignals(True)
+        self.uiExtraText.setPlainText(text)
+        self.uiExtraText.blockSignals(False)
+
+    def on_extra_text_changed(self):
+        if self._extra_text_key is None:
+            return
+        self._settings.setValue('/'.join(self._extra_text_key),
+                                self.uiExtraText.toPlainText())

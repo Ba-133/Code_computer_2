@@ -49,6 +49,9 @@ class e2_rabi_flop(experiment):
         self.flexo =  labrad.connect('flexo', name = socket.gethostname() + 'WindFreak', password=self.password)
         self.artiq = self.cxn.artiq_server
         self.srs = self.flexo.srs_server
+        self.windfreak = self.cxn.windfreak_server3
+        self.windfreak2 = self.cxn.windfreak_server4
+
 
         self.grapher = self.cxn.real_simple_grapher
         self.dv = self.cxn.data_vault
@@ -57,6 +60,24 @@ class e2_rabi_flop(experiment):
         self.p = self.parameters
         self.cycles = self.p['E2RabiFlop.Sequences_Per_Point']
         self.averages = self.p['E2RabiFlop.exps_to_average']
+        self.channel=self.p['E2LaserSub.channel']
+        
+## added 0721
+        self.c_shelve_power = self.p['CabinetShelving.Shelving_Power']
+        self.c_shelve_freq = self.p['CabinetShelving.Frequency']
+        
+        self.c_shelve_power_2 = self.p['CabinetShelving.Shelving_Power_2']
+        self.c_shelve_freq_2 = self.p['CabinetShelving.Frequency_2']
+        
+        self.c_shelve_power_3 = self.p['CabinetShelving.Shelving_Power_3']
+        self.c_shelve_freq_3 = self.p['CabinetShelving.Frequency_3']
+
+        self.c_shelve_power_4 = self.p['CabinetShelving.Shelving_Power_4']
+        self.c_shelve_freq_4 = self.p['CabinetShelving.Frequency_4']
+
+        self.c_shelve_power_5 = self.p['CabinetShelving.Shelving_Power_5']
+        self.c_shelve_freq_5 = self.p['CabinetShelving.Frequency_5']
+## added 0721
         
         self.start_time = self.p['E2RabiFlop.Start_Time']
         self.stop_time = self.p['E2RabiFlop.Stop_Time']
@@ -93,14 +114,49 @@ class e2_rabi_flop(experiment):
         t = np.linspace(float(self.start_time),float(self.stop_time),
                     int((abs(float(self.stop_time)-float(self.start_time))/float(self.step_time)) +1))
 
+        if self.channel==1:
+            self.set_srs_frequency(self.frequency)
+            time.sleep(.3)
+            self.set_srs_amplitude(self.rf_amp)
+            time.sleep(.3)
+            self.set_srs_state(True)
 
-        self.set_srs_frequency(self.frequency)
-        time.sleep(.3)
-        self.set_srs_amplitude(self.rf_amp)
-        time.sleep(.3)
-        self.set_srs_state(True)
+##added 0721
+        if self.channel==2:
+            self.set_windfreak_chan(0)
+            time.sleep(.3)
+            self.set_windfreak_frequency(self.frequency)
+            time.sleep(.3)
+            self.set_windfreak_amplitude(self.c_shelve_power_2)
+            time.sleep(.3)
+            self.set_windfreak_state(True)
+        if self.channel==3:
+            self.set_windfreak_chan(1)
+            time.sleep(.3)
+            self.set_windfreak_frequency(self.frequency)
+            time.sleep(.3)
+            self.set_windfreak_amplitude(self.c_shelve_power_3)
+            time.sleep(.3)
+            self.set_windfreak_state(True)
 
-
+        if self.channel==4:
+            self.set_windfreak_chan_2(0)
+            time.sleep(.3)
+            self.set_windfreak_frequency_2(self.frequency)
+            time.sleep(.3)
+            self.set_windfreak_amplitude_2(self.c_shelve_power_4)
+            time.sleep(.3)
+            self.set_windfreak_state_2(True)
+        if self.channel==5:
+            self.set_windfreak_chan_2(1)
+            time.sleep(.3)
+            self.set_windfreak_frequency_2(self.frequency)
+            time.sleep(.3)
+            self.set_windfreak_amplitude_2(self.c_shelve_power_5)
+            time.sleep(.3)
+            self.set_windfreak_state_2(True)
+## added 0721
+        
         exp_num = 0
         keys_temp = list(self.p.keys())[:-1]
         keys_temp.append('time')
@@ -167,6 +223,8 @@ class e2_rabi_flop(experiment):
             exp_num += 1
             
         self.set_srs_state(False)
+        self.set_windfreak_state(False)
+        self.set_windfreak_state_2(False)
 
 
     def set_up_datavault(self):
@@ -210,6 +268,34 @@ class e2_rabi_flop(experiment):
                 
     def set_srs_frequency(self, freq):
         self.srs.set_freq(freq)
+        
+    def set_windfreak_chan(self, chan):
+        ''' takes integer value and         Sets the channel, 0=A, 1=B '''
+        self.windfreak.set_channel(chan)
+        
+    def set_windfreak_state(self, state):
+        self.windfreak.set_output(state)
+                
+    def set_windfreak_amplitude(self, amp):
+        self.windfreak.set_power(amp)
+                
+    def set_windfreak_frequency(self, freq):
+        self.windfreak.set_freq(freq)
+
+
+    def set_windfreak_chan_2(self, chan):
+        ''' takes integer value and         Sets the channel, 0=A, 1=B '''
+        self.windfreak2.set_channel(chan)
+        
+    def set_windfreak_state_2(self, state):
+        self.windfreak2.set_output(state)
+                
+    def set_windfreak_amplitude_2(self, amp):
+        self.windfreak2.set_power(amp)
+                
+    def set_windfreak_frequency_2(self, freq):
+        self.windfreak2.set_freq(freq)
+
 
 if __name__ == '__main__':
     cxn = labrad.connect()

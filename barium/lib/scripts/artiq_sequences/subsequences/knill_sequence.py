@@ -66,7 +66,7 @@ class KnillSequence(HasEnvironment):
             with parallel:
                 self.ttl12.off()
                 self.ttl10.off()
-                self.ttl22.on()
+                self.ttl22.off()
 
 
 
@@ -105,11 +105,11 @@ class KnillSequence(HasEnvironment):
             with parallel:
                 self.ttl12.off()
                 self.ttl10.on()
-                self.ttl22.off()
+                self.ttl22.on()
         
             
-            self.microwaves.sw.off()
-            self.urukul2_ch1.sw.off()
+##            self.microwaves.sw.off()
+##            self.urukul2_ch1.sw.off()
 
         if mode == 1 and pi_2_time  > 3.0:
             
@@ -135,7 +135,7 @@ class KnillSequence(HasEnvironment):
                                  ref_time_mu=t_start)
 
             
-            self.urukul2_ch1.set((freq-1)*MHz, amplitude=.526, phase=30.0/360.0, profile=profile_target,
+            self.urukul2_ch1.set((freq-1)*MHz, amplitude=.526, phase=197.0/360.0, profile=profile_target,
                                  phase_mode=ad9910.PHASE_MODE_TRACKING,
                                  ref_time_mu=t_start)
             
@@ -144,13 +144,13 @@ class KnillSequence(HasEnvironment):
             at_mu(t_start+self.core.seconds_to_mu(t_on))
 
             
-            self.microwaves.sw.on()
-            self.urukul2_ch1.sw.on()
+            #self.microwaves.sw.on()
+            #self.urukul2_ch1.sw.on()
 
             with parallel:
                 self.ttl12.off()
                 self.ttl10.off()
-                self.ttl22.on()
+                self.ttl22.off()
 
 
 
@@ -189,22 +189,38 @@ class KnillSequence(HasEnvironment):
                 with parallel:
                     self.ttl12.off()
                     self.ttl10.on()
-                    self.ttl22.off()
+                    self.ttl22.on()
 
                 delay(50*ns)
                 with parallel:
                     self.ttl12.off()
                     self.ttl10.off()
-                    self.ttl22.on()
+                    self.ttl22.off()
 
+
+            with parallel:
+                self.ttl12.off()
+                self.ttl10.off()
+                self.ttl22.off()
+
+            delay(pi_2_time/2*us)
+            with parallel:
+                self.ttl12.off()
+                self.ttl10.on()
+                self.ttl22.on()
+                
+            with parallel:
+                self.ttl12.off()
+                self.ttl10.on()
+                self.ttl22.on()
 
 
 
 
             
             
-            self.microwaves.sw.off()
-            self.urukul2_ch1.sw.off()
+            #self.microwaves.sw.off()
+            #self.urukul2_ch1.sw.off()
         
         if mode == 3 and pi_2_time  > 3.0 and pulses < 400:
             
@@ -231,7 +247,7 @@ class KnillSequence(HasEnvironment):
                                  ref_time_mu=t_start)
 
             
-            self.urukul2_ch1.set((freq-1)*MHz, amplitude=.526, phase=210.0/360.0, profile=profile_target,
+            self.urukul2_ch1.set((freq)*MHz, amplitude=.526, phase=120.0/360.0, profile=profile_target,
                                  phase_mode=ad9910.PHASE_MODE_TRACKING,
                                  ref_time_mu=t_start)
             
@@ -246,12 +262,14 @@ class KnillSequence(HasEnvironment):
             with parallel:
                 self.ttl12.off()
                 self.ttl10.off()
-                self.ttl22.on()
+                self.ttl22.off()
 
 
 
 
             for i in range(pulses):
+            
+                
 
                 at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+pi_2_time*us-phase_set_delay))
                 
@@ -280,11 +298,14 @@ class KnillSequence(HasEnvironment):
                                          phase_mode=ad9910.PHASE_MODE_TRACKING,
                                          ref_time_mu=t_start)
                 
+
+                at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+4*pi_2_time*us))
+                
                 delay(200*ns)
                 x=phases[i]
                 delay(200*ns)
                 
-                at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+5*pi_2_time*us-phase_set_delay))
+                at_mu(t_start+self.core.seconds_to_mu(t_on+i*(5*pi_2_time*us+5000*ns)+5*pi_2_time*us-phase_set_delay/2))
 
                 
                 
@@ -297,17 +318,20 @@ class KnillSequence(HasEnvironment):
                 with parallel:
                     self.ttl12.off()
                     self.ttl10.on()
-                    self.ttl22.off()
+                    self.ttl22.on()
                 delay(4600*ns)
                 with parallel:
                     self.ttl12.off()
                     self.ttl10.off()
-                    self.ttl22.on()
+                    self.ttl22.off()
                     
 
-
+            with parallel:
+                self.ttl12.off()
+                self.ttl10.on()
+                self.ttl22.on()
 
             
             
-            self.microwaves.sw.off()
-            self.urukul2_ch1.sw.off()
+            #self.microwaves.sw.off()
+            #self.urukul2_ch1.sw.off()

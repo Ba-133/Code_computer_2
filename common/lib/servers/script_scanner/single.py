@@ -13,10 +13,15 @@ class single(experiment):
     
     def initialize(self, cxn, context, ident):
         self.script = self.make_experiment(self.script_cls)
+        if self.queued_parameter_snapshot is not None:
+            self.script.set_parameter_snapshot(self.queued_parameter_snapshot)
         self.script.initialize(cxn, context, ident)
     
     def run(self, cxn, context, replacement_parameters = {}):
         self.script.run(cxn, context)
+        # print("parameters in single:", self.parameters)
+        # parameters_used=self.parameters
+        # self.run(cxn, context,parameters_used)
     
     def finalize(self, cxn, context):
         self.script.finalize(cxn, context)

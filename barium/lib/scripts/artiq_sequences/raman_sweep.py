@@ -53,10 +53,10 @@ class raman_sweep(EnvExperiment):
             else:
                 self.microwaves.run(self.pulse_duration,self.freq, 0.5,  self.rf_amp_scan,1.0,1,0,self.phases)
             if self.c_shelve_pulse_duration > 1.0:
-                self.ss.run(self.c_shelve_pulse_duration,self.c_shelve_pulse_duration_2,self.c_shelve_pulse_duration_3,self.c_shelve_pulse_duration_4,self.c_shelve_pulse_duration_5)
+                self.ss.run(self.c_shelve_pulse_duration,self.c_shelve_pulse_duration_2,self.c_shelve_pulse_duration_3,self.c_shelve_pulse_duration_4,self.c_shelve_pulse_duration_5,self.ss_dds_att)
             if self.shelve_time > .5:
                 self.ss_2.run(self.shelve_time, self.shelve_power,self.shelve_repump_power)
-            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power)
+            self.sd.run(self.sd_time, self.sd_cool_power,self.sd_repump_power, False, self.sd_cooling_freq,self.sd_detect_freq,self.sd_cooling_amp,self.sd_detect_amp,self.sd_change_freq)
             self.ds.run(self.deshelve_time, self.deshelve_power, self.deshelve_cool_power, self.deshelve_repump_power)
             x = self.dc.fetch_count()
             delay(30*us)
@@ -90,9 +90,16 @@ class raman_sweep(EnvExperiment):
         self.sp_repump_power = float(self.p['StatePrep.RepumpPower'])
         self.sp_use_133 = float(self.p['StatePrep.Use_133'])
         
+        
         self.sd_time = float(self.p['StateDetection.duration'])
         self.sd_cool_power = float(self.p['StateDetection.CoolingPower'])
         self.sd_repump_power = float(self.p['StateDetection.RepumpPower'])
+        self.sd_cooling_freq = float(self.p['StateDetection.CoolingFrequency'])
+        self.sd_cooling_amp = float(self.p['StateDetection.CoolingAmplitude'])
+        self.sd_detect_freq = float(self.p['StateDetection.DetectionFrequency'])
+        self.sd_detect_amp = float(self.p['StateDetection.DetectionAmplitude'])
+        self.sd_change_freq = float(self.p['StateDetection.ChangeFrequency'])
+
         
         self.deshelve_time = float(self.p['DeshelvingSub.duration'])
         self.deshelve_power = float(self.p['DeshelvingSub.DeshelvingPower'])
@@ -103,6 +110,10 @@ class raman_sweep(EnvExperiment):
         self.shelve_power = float(self.p['ShelvingSub.ShelvePower'])
         self.shelve_time = float(self.p['ShelvingSub.duration'])
         self.shelve_repump_power = float(self.p['ShelvingSub.RepumpPower'])
+        self.ss_dds_att = float(self.p['E2LaserSub.DDS_att'])
+
+
+
 
         self.c_shelve_pulse_duration = float(self.p['CabinetShelving.Pulse_Duration'])
         self.c_shelve_pulse_duration_2 = float(self.p['CabinetShelving.Pulse_Duration_2'])

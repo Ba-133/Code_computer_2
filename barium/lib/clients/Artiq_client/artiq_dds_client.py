@@ -97,6 +97,10 @@ class DDS_client(QWidget):
             gui.channels[i].on_switch.toggled.connect(lambda state = gui.channels[i].on_switch.isDown(), chan = self.dds_list[i] \
                         : self.toggleDDS(chan, state))
 
+        for i in range(12):
+            gui.channels[i].initialize_switch.clicked.connect(lambda state = gui.channels[i].initialize_switch.isDown(), chan = self.dds_list[i] \
+                        : self.initializeDDS(chan))
+            
 
         gui.reset_switch.clicked.connect(lambda state = gui.reset_switch.isDown() \
                         : self.resetDDS())
@@ -105,6 +109,10 @@ class DDS_client(QWidget):
         self.setLayout(layout)
 ##        self.show()
 
+    @inlineCallbacks
+    def initializeDDS(self, chan):
+        yield self.artiq.initialize_dds(chan)
+        
     @inlineCallbacks
     def resetDDS(self):
         yield self.artiq.reset_dds()

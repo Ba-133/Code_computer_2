@@ -27,6 +27,11 @@ import scan_methods
 from scheduler import scheduler
 import sys
 
+try:
+    from importlib import reload
+except ImportError:
+    pass
+
 
 class script_class_parameters(object):
     '''
@@ -68,6 +73,17 @@ class ScriptScanner(ScriptSignalsServer):
         # Instance of a complicated object
         self.scheduler = scheduler(ScriptSignalsServer)
         self.load_scripts()
+
+    def _get_parameter_vault(self, c):
+        return self.client.servers['ParameterVault']
+
+    def _snapshot_required_parameters(self, c, required_parameters):
+        pv = self.client.servers['ParameterVault']
+        snapshot = {}
+        for collection, parameter_name in required_parameters:
+            value = pv.get_parameter(collection, parameter_name, context=c)
+            snapshot['{}.{}'.format(collection, parameter_name)] = value
+        return snapshot
 
     def load_scripts(self):
         '''
@@ -165,14 +181,16 @@ class ScriptScanner(ScriptSignalsServer):
         -------
         scan_id: int
         '''
+
         if script_name not in self.script_parameters.keys():
             raise Exception("Script {} Not Found".format(script_name))
         # Grabs an instance of script_class_parameters that holds
         # the experiment name, the experiment class, and the list of
         # required parameters for the experiment.
         script = self.script_parameters[script_name]
-        # single_launch is an experiment instance.
         single_launch = scan_methods.single(script.cls)
+        snapshot = self._snapshot_required_parameters(c, script.parameters)
+        single_launch.set_parameter_snapshot(snapshot)
         scan_id = self.scheduler.add_scan_to_queue(single_launch)
         return scan_id
 
@@ -184,7 +202,8 @@ class ScriptScanner(ScriptSignalsServer):
         script = self.script_parameters[script_name]
         repeat_launch = scan_methods.repeat_reload(script.cls, repeat,
                                                    save_data)
-
+        snapshot = self._snapshot_required_parameters(c, script.parameters)
+        repeat_launch.set_parameter_snapshot(snapshot)
         scan_id = self.scheduler.add_scan_to_queue(repeat_launch)
         return scan_id
 
@@ -209,6 +228,8 @@ class ScriptScanner(ScriptSignalsServer):
             scan_launch = scan_methods.scan_experiment_1D_measure(
                 scan_script.cls, measure_script.cls, parameter, minim, maxim,
                 steps, units)
+        snapshot = self._snapshot_required_parameters(c, scan_script.parameters)
+        scan_launch.set_parameter_snapshot(snapshot)
         scan_id = self.scheduler.add_scan_to_queue(scan_launch)
         return scan_id
 
@@ -226,6 +247,8 @@ class ScriptScanner(ScriptSignalsServer):
             raise Exception("Priority not recognized")
         script = self.script_parameters[script_name]
         single_launch = scan_methods.single(script.cls)
+        snapshot = self._snapshot_required_parameters(c, script.parameters)
+        single_launch.set_parameter_snapshot(snapshot)
         schedule_id = self.scheduler.new_scheduled_scan(single_launch,
                                                         duration['s'],
                                                         priority, start_now)

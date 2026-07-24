@@ -23,37 +23,41 @@ class StatePrep(HasEnvironment):
 
     @kernel(flags={"fast-math"})
     def run(self, dur, sp_power, repump_power, use_133):
-        if dur > 1.0:
+        if dur > .1:
             if use_133:
 
                 with parallel:
-                    self.ttl12.off()
+                    self.ttl12.on()
                     self.ttl10.on()
-                    self.ttl22.off()
-                    
+                    #self.ttl22.on()
+                self.microwaves.sw.off()
+
                 self.cooling_AOM.set_att(sp_power*dB)
                 self.repump_AOM.set_att(repump_power*dB)
-                self.deshelving_AOM.sw.off()
 
                 delay(10*us)
 
                 self.ttl11.on()
                 self.ttl14.on()
                 self.ttl15.off()
-                self.ttl19.off()
 
                 delay(dur*us)
 
                 self.cooling_AOM.sw.off()
                 self.repump_AOM.sw.off()
+                self.deshelving_AOM.sw.off()
 
                 delay(10*us)
 
                 self.ttl16.on()
                 self.ttl17.on()
                 self.ttl11.off()
+                self.ttl19.off()
 
-                
+                delay(10*us)
+
+
+
             else:
                 self.urukul1_ch0.set_att(sp_power*dB)
                 self.repump_AOM.set_att(repump_power*dB)

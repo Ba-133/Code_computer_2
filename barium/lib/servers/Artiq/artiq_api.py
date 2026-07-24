@@ -80,6 +80,7 @@ class ARTIQ_api(object):
         self.phaser = None
         self.temp_pmt_counts = []
         self.temp_time_tags = []
+        self.temp_time_tag_array= []
         # assign names and devices
         for name, params in self.device_db.items():
             # only get devices with named class
@@ -362,7 +363,10 @@ class ARTIQ_api(object):
     def _setDDS(self,dev,freq,amp):
         self.core.reset()
         delay(30*us)
-        dev.set(freq*MHz, amplitude=amp)
+        dev.cpld.set_profile(7)
+        dev.cpld.io_update.pulse_mu(8)
+        dev.set(freq*MHz, amplitude=amp, profile=7)
+        dev.cpld.io_update.pulse_mu(8)
 
     @autoreload
     def setDDSatt(self, dds_name, att):
@@ -586,7 +590,10 @@ class ARTIQ_api(object):
             self.temp_time_tags = exp_inst.get_time_tags()
         except Exception as e:
             pass
-       
+        try:
+            self.temp_time_tag_array = exp_inst.get_time_tag_array()
+        except Exception as e:
+            pass
 
     def get_temp_counts(self):
         return self.temp_pmt_counts
@@ -594,6 +601,8 @@ class ARTIQ_api(object):
     def get_temp_time_tags(self):
         return self.temp_time_tags
 
+    def get_temp_time_tag_array(self):
+        return self.temp_time_tag_array
 
 
 

@@ -19,13 +19,19 @@ class StateDetection(HasEnvironment):
         self.setattr_device("cooling_AOM")
         
     @kernel(flags={"fast-math"})
-    def run(self, dur, cool_power, repump_power, use_sb = False):
+    def run(self, dur, cool_power, repump_power, use_sb, cooling_freq, detect_freq, cooling_amp, detect_amp, change_freq):
         self.cooling_AOM.set_att(cool_power*dB)
         self.repump_AOM.set_att(repump_power*dB)
+
+
+        if change_freq:
+            self.cooling_AOM.set(detect_freq*MHz, amplitude = detect_amp)
+        
         self.repump_AOM.sw.on()
         self.cooling_AOM.sw.on()
 
         delay(1*us)
+
         
         self.ttl14.off()
         self.ttl15.on()
@@ -44,6 +50,9 @@ class StateDetection(HasEnvironment):
         else:
             self.PMT_counter.gate_rising(dur*us)
             self.PMT_counter_2.gate_rising(dur*us)
+
+        if change_freq:
+            self.cooling_AOM.set(cooling_freq*MHz, amplitude = cooling_amp)
 
     def set_params(self, dur):
         self.dc_duration = dur

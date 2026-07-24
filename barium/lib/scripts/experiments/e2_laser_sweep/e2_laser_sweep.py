@@ -47,6 +47,7 @@ class e2_laser_sweep(experiment):
         self.artiq = self.cxn.artiq_server
         self.srs = self.flexo.srs_server
         self.windfreak3 = self.cxn.windfreak_server3
+        self.windfreak2 = self.cxn.windfreak_server4
 
         self.grapher = self.cxn.real_simple_grapher
         self.dv = self.cxn.data_vault
@@ -66,12 +67,18 @@ class e2_laser_sweep(experiment):
         self.c_shelve_freq = self.p['CabinetShelving.Frequency']
 
 
-
+        self.channel=self.p['E2LaserSub.channel']
         self.c_shelve_power_2 = self.p['CabinetShelving.Shelving_Power_2']
         self.c_shelve_freq_2 = self.p['CabinetShelving.Frequency_2']
 
         self.c_shelve_power_3 = self.p['CabinetShelving.Shelving_Power_3']
         self.c_shelve_freq_3 = self.p['CabinetShelving.Frequency_3']
+
+        self.c_shelve_power_4 = self.p['CabinetShelving.Shelving_Power_4']
+        self.c_shelve_freq_4 = self.p['CabinetShelving.Frequency_4']
+
+        self.c_shelve_power_5 = self.p['CabinetShelving.Shelving_Power_5']
+        self.c_shelve_freq_5 = self.p['CabinetShelving.Frequency_5']
 
         self.prep_138 = self.p['StatePrep138.Use_1762']
         
@@ -102,14 +109,50 @@ class e2_laser_sweep(experiment):
         freq = np.linspace(float(self.start_frequency),float(self.stop_frequency),\
                     int((abs(float(self.stop_frequency)-float(self.start_frequency))/float(self.step_frequency)) +1))
 
-
-        self.set_srs_frequency(self.start_frequency)
-        time.sleep(.3)
-        self.set_srs_amplitude(self.rf_amp)
-        time.sleep(.3)
-        self.set_srs_state(True)
+        if self.channel==1:
+            self.set_srs_frequency(self.start_frequency)
+            time.sleep(.3)
+            self.set_srs_amplitude(self.rf_amp)
+            time.sleep(.3)
+            self.set_srs_state(True)
         
 
+##added 0721
+        if self.channel==2:
+            self.set_windfreak_chan(0)
+            time.sleep(.3)
+            self.set_windfreak_frequency(self.start_frequency)
+            time.sleep(.3)
+            self.set_windfreak_amplitude(self.c_shelve_power_2)
+            time.sleep(.3)
+            self.set_windfreak_state(True)
+        if self.channel==3:
+            print("channel 3")
+            self.set_windfreak_chan(1)
+            time.sleep(.3)
+            self.set_windfreak_frequency(self.start_frequency)
+            time.sleep(.3)
+            self.set_windfreak_amplitude(self.c_shelve_power_3)
+            time.sleep(.3)
+            self.set_windfreak_state(True)
+
+        if self.channel==4:
+            self.set_windfreak_chan_2(0)
+            time.sleep(.3)
+            self.set_windfreak_frequency_2(self.start_frequency)
+            time.sleep(.3)
+            self.set_windfreak_amplitude_2(self.c_shelve_power_4)
+            time.sleep(.3)
+            self.set_windfreak_state_2(True)
+        if self.channel==5:
+            self.set_windfreak_chan_2(1)
+            time.sleep(.3)
+            self.set_windfreak_frequency_2(self.start_frequency)
+            time.sleep(.3)
+            self.set_windfreak_amplitude_2(self.c_shelve_power_5)
+            time.sleep(.3)
+            self.set_windfreak_state_2(True)
+## added 0721
 
 
         if int(self.prep_138):
@@ -148,9 +191,30 @@ class e2_laser_sweep(experiment):
         for i in range(len(freq)):
             if self.pause_or_stop():
                 return
-            if self.mode != 'Repeat':               
-                self.set_srs_frequency(freq[i])
-                time.sleep(.3)
+            if self.mode != 'Repeat':
+                if self.channel==1:
+                    self.set_srs_frequency(freq[i])
+                    time.sleep(.3)
+                if self.channel==2:
+                    self.set_windfreak_chan(0)
+                    time.sleep(.3)
+                    self.set_windfreak_frequency(freq[i])
+                    time.sleep(.3)
+                if self.channel==3:
+                    self.set_windfreak_chan(1)
+                    time.sleep(.3)
+                    self.set_windfreak_frequency(freq[i])
+                    time.sleep(.3)
+                if self.channel==4:
+                    self.set_windfreak_chan_2(0)
+                    time.sleep(.3)
+                    self.set_windfreak_frequency_2(freq[i])
+                    time.sleep(.3)
+                if self.channel==5:
+                    self.set_windfreak_chan_2(1)
+                    time.sleep(.3)
+                    self.set_windfreak_frequency_2(freq[i])
+                    time.sleep(.3)
                 if not int(self.prep_138):
                     self.set_windfreak_frequency(freq[i])
                     time.sleep(.3)
@@ -195,6 +259,7 @@ class e2_laser_sweep(experiment):
 
         self.set_srs_state(False)
         self.set_windfreak_state(False)
+        self.set_windfreak_state_2(False)
 
 
 
@@ -249,7 +314,19 @@ class e2_laser_sweep(experiment):
                 
     def set_windfreak_frequency(self, freq):
         self.windfreak3.set_freq(freq)
-
+        
+    def set_windfreak_chan_2(self, chan):
+        ''' takes integer value and         Sets the channel, 0=A, 1=B '''
+        self.windfreak2.set_channel(chan)
+        
+    def set_windfreak_state_2(self, state):
+        self.windfreak2.set_output(state)
+                
+    def set_windfreak_amplitude_2(self, amp):
+        self.windfreak2.set_power(amp)
+                
+    def set_windfreak_frequency_2(self, freq):
+        self.windfreak2.set_freq(freq)
 
         
 if __name__ == '__main__':

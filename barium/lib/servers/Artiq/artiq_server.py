@@ -49,7 +49,7 @@ class Artiq_Server(LabradServer):
         #initialize DAC required if device restarted
         yield self.api.initializeDAC()
         yield self.set_Devices()
-        #self.setup2()
+##        self.setup2()
         
     def stopServer(self):
         try:
@@ -526,10 +526,13 @@ class Artiq_Server(LabradServer):
     
     @setting(2200, returns = '*v')
     def get_sampler_voltage(self, c):
-        voltages = self.api.get_sampler_voltag()
+        voltages = self.api.get_sampler_voltages()
         return(voltages)
 
-
+    @setting(1300, returns = '*v')
+    def get_exp_time_tag_array(self, c):
+        time_tags_array = self.api.get_temp_time_tag_array()
+        return(time_tags_array)
     
 from labrad.types import Value
     

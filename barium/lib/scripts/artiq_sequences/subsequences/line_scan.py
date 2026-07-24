@@ -8,7 +8,7 @@ class LineScan(HasEnvironment):
     def build(self):
         self.setattr_device("PMT")
         self.setattr_device("PMT_2")
-        self.setattr_device("ttl15")
+        self.setattr_device("ttl14")
         self.setattr_device("ttl11")
         self.setattr_device("PMT_counter")
         self.setattr_device("PMT_counter_2")
@@ -21,7 +21,7 @@ class LineScan(HasEnvironment):
         self.repump_AOM.set_att(repump_power*dB)
         if use_sb:
             with sequential:
-                self.ttl15.off()
+                self.ttl14.on()
                 delay(wait_dur*us)
                 with parallel:
                     self.cooling_AOM.sw.on()
@@ -29,7 +29,7 @@ class LineScan(HasEnvironment):
                     self.PMT_counter.gate_rising(dur*us)
                     self.PMT_counter_2.gate_rising(dur*us)
 
-                self.ttl15.on()
+                self.ttl14.off()
         else:
             self.PMT_counter.gate_rising(dur*us)
             self.PMT_counter_2.gate_rising(dur*us)

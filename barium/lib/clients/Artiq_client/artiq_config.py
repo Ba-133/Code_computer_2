@@ -4,18 +4,20 @@ class config(object):
                 1:["493 AOM",125, .5, 10,True,8],
                 2:["455 AOM",100, .5, 10,False,0],
                 3:["614 AOM",125, .5, 10,True,4],
-                4:["State Prep",125, .5, 18,False,11],
+                4:["State Prep",110, .5, 18,False,11],
                 5:["532 Pi",235, .5, 18,False,5],
                 6:["532 Sigma",125, .5, 18,False,0],
                 7:["585 AOM",250, .5, 18,False,6],
-                8:["Microwaves",125, .5, 18,False,0]}
+                8:["Microwaves",125, .5, 18,False,0],
+                10:["1762 AOM",80.0, .5, 18,False,12]
+                }
 
-    TTL_dict = {0:["1762 TTL- 4"],
-                1:["1762 TTL 2 A - 5"],
-                2:["1762 TTL 2 B - 6"],
+    TTL_dict = {0:["1762 TTL SRS- 4"],
+                1:["1762 TTL FREQ 5 1488A- 5"],
+                2:["Gobal 1762 TTL - 6"],
                 3:["585 AOM - 7"],
                 4:["Ablation - 8"],
-                5:["Radial Protection Beam - 9"],
+                5:["1762 TTL FREQ 6 1488B- 9"],
                 6:["LO Microwave - 10"],
                 18:["Camera- 22"],
                 10:["493 Cooling TTL - 14"],
@@ -27,7 +29,7 @@ class config(object):
                 13:["650 AOM - 17"],
                 14:["Optical Pumping AOM - 18"],
                 15:["614 AOM - 19"],
-                16:["1762 TTL B - 20"],
-                17:["1762 TTL A - 21"],
+                16:["1762 TTL B FREQ 3 1856B- 20"],
+                17:["1762 TTL FREQ 2 1856A - 21"],
                 18:["Microwave DDS Switch- 22"],
                 19:["650 EOM - 23"]}

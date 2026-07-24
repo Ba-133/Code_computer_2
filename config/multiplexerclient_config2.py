@@ -30,6 +30,6 @@ class multiplexer_config(object):
 ##    '''
 ##    name of cert for the wavemeter computer
 ##    '''
-    ip = '10.97.109.81'
+    ip_1 = '10.97.109.81'
 
-    #ip = '10.97.112.2'
+    ip_2 = '10.97.111.8'
